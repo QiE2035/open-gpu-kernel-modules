@@ -35,8 +35,14 @@ fi
 echo "== staging ${REPO_DIR} in ${SRC}"
 rm -rf "$SRC"
 mkdir -p "$SRC"
-cp -a --reflink=auto "$REPO_DIR"/. "$SRC"/
-rm -rf "$SRC/.git"
+# Stage tracked files only: build artifacts and .git would otherwise bloat the
+# DKMS source snapshot by hundreds of MB and copy stale objects.
+if git -C "$REPO_DIR" rev-parse --git-dir >/dev/null 2>&1; then
+    git -C "$REPO_DIR" archive --format=tar HEAD | tar -x -C "$SRC"
+else
+    cp -a --reflink=auto "$REPO_DIR"/. "$SRC"/
+    rm -rf "$SRC/.git"
+fi
 install -m 0644 "$REPO_DIR/dkms/dkms.conf" "$SRC/dkms.conf"
 
 echo "== removing previous ${PKG}/${VER} registrations"
