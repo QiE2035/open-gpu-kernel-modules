@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Build the patched NVIDIA 620.70.06 open kernel modules through DKMS and
+# Build the patched NVIDIA 620.85.02 open kernel modules through DKMS and
 # install them for the running kernel.
 #
 # Usage:
@@ -13,7 +13,7 @@
 set -euo pipefail
 
 PKG="nvidia-va"
-VER="620.70.06"
+VER="620.85.02"
 SRC="/usr/src/${PKG}-${VER}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 KVER="$(uname -r)"
