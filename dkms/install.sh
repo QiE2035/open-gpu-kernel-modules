@@ -4,7 +4,9 @@
 # install them for the running kernel.
 #
 # Usage:
-#   sudo ./dkms/install.sh          # build + install + rebuild initramfs
+#   sudo ./dkms/install.sh                       # running kernel
+#   sudo ./dkms/install.sh --kernel 7.3.7-2-cachyos-bore-lto
+#                                                # kernel installed but not booted
 #
 # The source tree staged in /usr/src is a snapshot of this repository; keep
 # the repository around and re-run this script after rebasing the patches on
@@ -16,10 +18,35 @@ PKG="nvidia-va"
 VER="620.85.02"
 SRC="/usr/src/${PKG}-${VER}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-KVER="$(uname -r)"
+
+# Target kernel: --kernel <uname -r> wins, then $KVER, then the running kernel.
+# Needed right after a kernel upgrade, when the running kernel's build tree is
+# already gone but the new one is installed.
+TARGET_KERNEL="${KVER:-}"
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -k|--kernel)
+            TARGET_KERNEL="$2"
+            shift 2
+            ;;
+        --kernel=*)
+            TARGET_KERNEL="${1#*=}"
+            shift
+            ;;
+        -h|--help)
+            echo "usage: sudo $0 [--kernel <uname -r>]"
+            exit 0
+            ;;
+        *)
+            echo "error: unknown argument: $1" >&2
+            exit 1
+            ;;
+    esac
+done
+KVER="${TARGET_KERNEL:-$(uname -r)}"
 
 if [ "$(id -u)" -ne 0 ]; then
-    exec sudo -- "$0" "$@"
+    exec sudo KVER="$KVER" -- "$0"
 fi
 
 if [ ! -d "/lib/modules/${KVER}/build" ]; then
